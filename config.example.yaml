@@ -1,0 +1,35 @@
+# Timezone for day boundaries and displayed times. Defaults to the system
+# timezone. Use an IANA name like America/Los_Angeles or UTC.
+# timezone: UTC
+
+# Time between automatic refreshes. Defaults to 5m. Use a Go duration of
+# at least 30s, such as 10m.
+# refresh_interval: 5m
+
+# Age after which the last successful PR data is marked stale. Defaults to
+# three refresh intervals (15m at the default interval). Use a positive Go duration.
+# stale_after: 15m
+
+# Project groups in dashboard order. Required with at least one named group.
+projects:
+  # Any nonblank project name. There is no default name.
+  Platform:
+    # Required list of one or more GitHub owner/repo names. Names must be
+    # unique within the project, regardless of case.
+    repositories:
+      - example-org/widgets
+      - example-org/gateway
+  # Another named group with its own required repository list.
+  Apps:
+    repositories:
+      - example-org/desktop
+
+# Optional queue snapshot. Omit this block to leave the queue disabled.
+# To enable it, uncomment queue: and exactly one of the sources below.
+# queue:
+  # Read a regular file. Use an absolute path or a path relative to this config.
+  # file: queue.json
+  # Read queue.json from a GitHub Gist. Use its ID as a quoted string.
+  # gist: "YOUR_GIST_ID"
+  # Read a snapshot from an HTTPS URL. Usernames and passwords are disallowed.
+  # url: https://example.org/queue.json

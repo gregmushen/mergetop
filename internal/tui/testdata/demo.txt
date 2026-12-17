@@ -1,0 +1,28 @@
+PR throughput · [All] Platform Apps                        Updated 18:30:00 UTC · next refresh 00:30
+███ ███ 
+  █   █                                                                     ·······▇▂▄█▄▅▄▅▄█▄▄     
+███ ███   PRs opened today                                                  00                    23
+  █   █ 
+███ ███ 
+merged 22 · open 8 · closed 3   merge rate 67%
+merged today (any age) 29 · last hour 4 · yesterday 36 · this week 112 · 7-day avg 38.0/day
+median time to merge (7d) 2h 09m · open now 41
+REPO    TODAY  MERGED  RATE  1H  YDAY  OPEN  MERGED-TODAY
+sync        7       5   71%   1     5     6             6
+api         6       5   83%   0     4     3             6
+editor      5       4   80%   0     8     7             5
+mobile      5       3   60%   1     5     8             4
+infra       5       2   40%   0     4     9             3
+worker      3       1   33%   2     4     4             2
+web         2       2  100%   0     6     4             3
+Recently merged
+api #1240 Add keyboard shortcuts (1h ago)
+sync #1933 Fix timezone in weekly digest (1h ago)
+web #1384 Batch notification delivery (2h ago)
+web #1388 Test concurrent updates (2h ago)
+api #1242 Fix timezone in weekly digest (2h ago)
+sync #1934 Simplify retry handling (3h ago)
+editor #1800 Batch notification delivery (4h ago)
+editor #1801 Simplify retry handling (4h ago)
+infra #1655 Test concurrent updates (4h ago)
+? help · 0 All · 1–9 project · tab cycle · r refresh · ctrl+c quit                     API 4816/5000

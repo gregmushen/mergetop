@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "updated_at": "2026-01-15T18:30:00Z",
+  "total": 2,
+  "stages": [
+    {
+      "name": "Review PR",
+      "count": 1,
+      "items": [
+        {"id": "Q-42", "repo": "example-org/widgets", "title": "Add keyboard help"}
+      ]
+    },
+    {
+      "name": "Queued",
+      "count": 1,
+      "items": [
+        {"id": "Q-43", "repo": "example-org/gateway", "title": "Improve error messages"}
+      ]
+    }
+  ]
+}

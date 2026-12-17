@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Read stage, ID, repo, and title from a headerless TSV on stdin."""
+
+import csv
+import json
+import sys
+from datetime import datetime, timezone
+
+
+def main():
+    sys.stdin.reconfigure(encoding="utf-8", errors="strict")
+    stages = {}
+    total = 0
+    for line, row in enumerate(csv.reader(sys.stdin, delimiter="\t", strict=True), 1):
+        if not row:
+            continue
+        if len(row) != 4 or not all(value.strip() for value in row):
+            raise ValueError(f"row {line}: expected stage, ID, repo, and title")
+        name, item_id, repo, title = row
+        stage = stages.setdefault(name, {"name": name, "count": 0, "items": []})
+        stage["items"].append({"id": item_id, "repo": repo, "title": title})
+        stage["count"] += 1
+        total += 1
+        if total > 1000:
+            raise ValueError("queue exceeds 1,000 items")
+
+    snapshot = {
+        "version": 1,
+        "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "total": total,
+        "stages": list(stages.values()),
+    }
+    output = (json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if len(output) > 256 * 1024:
+        raise ValueError("queue exceeds 256 KiB")
+    sys.stdout.buffer.write(output)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (csv.Error, ValueError) as exc:
+        sys.exit(f"queue-from-tsv: {exc}")

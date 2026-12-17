@@ -1,0 +1,37 @@
+mergetop shows GitHub pull request throughput for groups of repositories.
+
+Usage:
+  mergetop [--config PATH] [--once [-v] | --repos | --check-config]
+  mergetop --demo [--once [-v]]
+  mergetop --help | --version
+
+Flags:
+  -h, --help      Show this help.
+  --check-config  Validate the config offline.
+  --config PATH   Read the config from PATH.
+  --demo          Run offline with sample data.
+  --once          Print one report and exit.
+  --repos         List the unique configured repositories offline.
+  -v              With --once, list PRs opened or merged today.
+  --version       Print the build version.
+
+Default config: {{CONFIG_PATH}}
+Example config: https://github.com/gregmushen/mergetop/blob/main/config.example.yaml
+
+Getting started:
+  Try mergetop --demo.
+  Copy config.example.yaml to the config path above and edit the repositories.
+  Run mergetop after signing in with gh auth login --hostname github.com.
+
+Optional queue: https://github.com/gregmushen/mergetop#optional-queue
+Queue format: https://github.com/gregmushen/mergetop/blob/main/docs/queue-format.md
+
+Dashboard keys:
+  ?                 Open or close help.
+  0 or a            Show all projects.
+  1–9               Select a project.
+  Tab               Cycle through projects.
+  r                 Refresh.
+  q                 Toggle the full queue when configured.
+  Up/Down or k/j    Scroll the full queue.
+  Ctrl+C            Quit.
