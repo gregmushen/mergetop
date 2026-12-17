@@ -55,7 +55,8 @@ projects:
 	}
 	missing(explicit)
 	if runArgs("--config", explicit, "--demo", "--once", "-v") != 0 ||
-		!strings.Contains(stdout.String(), "[Platform]") || strings.Contains(stdout.String(), "Queue") {
+		!strings.Contains(stdout.String(), "[Platform]") || strings.Contains(stdout.String(), "Queue") ||
+		!strings.Contains(stdout.String(), "Codex tokens today 12800") {
 		t.Fatal(stdout.String(), stderr.String())
 	}
 	if err := os.WriteFile(explicit, []byte(minimal), 0600); err != nil {
@@ -73,6 +74,29 @@ projects:
 	}
 	if runArgs("--version") != 0 || stdout.String() != "mergetop dev\n" {
 		t.Fatal(stdout.String(), stderr.String())
+	}
+}
+
+func TestOnceCodexOptIn(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("CODEX_HOME", dir)
+	path := filepath.Join(dir, "config.yaml")
+	for _, tc := range []struct {
+		config string
+		want   bool
+	}{
+		{"", false},
+		{"codex: {}\n", true},
+	} {
+		if err := os.WriteFile(path, []byte(tc.config+"projects: {Example: {repositories: [org/repo]}}\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		var out, stderr bytes.Buffer
+		status := run([]string{"--config", path, "--once"}, &out, &stderr, func() (string, error) { return "", nil })
+		if status != 1 || stderr.Len() != 0 ||
+			strings.Contains(out.String(), "Codex usage unavailable: cannot open sessions directory") != tc.want {
+			t.Fatal(status, out.String(), stderr.String())
+		}
 	}
 }
 

@@ -96,6 +96,34 @@ func TestQueueSource(t *testing.T) {
 	}
 }
 
+func TestCodexSource(t *testing.T) {
+	cfg, err := loadText(t, projects)
+	if err != nil || cfg.Codex != nil {
+		t.Fatal(cfg.Codex, err)
+	}
+	cfg, err = loadText(t, "codex: {}\n"+projects)
+	if err != nil || cfg.Codex == nil || cfg.Codex.SessionsDir != "" {
+		t.Fatal(cfg.Codex, err)
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.yaml")
+	if err := os.WriteFile(path, []byte("codex: {sessions_dir: logs/sessions}\n"+projects), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err = Load(path)
+	if err != nil || cfg.Codex == nil || cfg.Codex.SessionsDir != filepath.Join(dir, "logs", "sessions") {
+		t.Fatal(cfg.Codex, err)
+	}
+	for _, input := range []string{
+		"codex: null", "codex: []", "codex: {sessions_dir: 123}",
+		"codex: {sessions_dir: ''}", "codex: {other: logs}",
+	} {
+		if _, err := loadText(t, input+"\n"+projects); err == nil || !strings.Contains(err.Error(), "codex") {
+			t.Errorf("%s: expected a Codex config error, got %v", input, err)
+		}
+	}
+}
+
 func TestRepoCasing(t *testing.T) {
 	c, err := loadText(t, "projects: {first: {repositories: [Org/Repo]}, second: {repositories: [org/repo]}}")
 	if err != nil || !slices.Equal(c.AllRepos(), []string{"Org/Repo"}) || !slices.Equal(c.Projects[1].Repos, []string{"Org/Repo"}) {

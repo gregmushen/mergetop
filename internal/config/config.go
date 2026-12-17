@@ -19,6 +19,7 @@ const ExampleURL = "https://github.com/gregmushen/mergetop/blob/main/config.exam
 
 type Config struct {
 	Queue                       QueueSource
+	Codex                       *CodexSource
 	Location                    *time.Location
 	RefreshInterval, StaleAfter time.Duration
 	Projects                    []Project
@@ -29,6 +30,10 @@ type QueueSource struct {
 }
 
 func (q QueueSource) Enabled() bool { return q != (QueueSource{}) }
+
+type CodexSource struct {
+	SessionsDir string
+}
 
 type Project struct {
 	Name  string
@@ -84,6 +89,7 @@ See config.example.yaml at %s or try mergetop --demo.`, path, ExampleURL)
 	var raw struct {
 		Timezone string
 		Queue    yaml.Node
+		Codex    yaml.Node
 		Refresh  string `yaml:"refresh_interval"`
 		Stale    string `yaml:"stale_after"`
 		Projects map[string]struct{ Repositories []string }
@@ -125,7 +131,11 @@ See config.example.yaml at %s or try mergetop --demo.`, path, ExampleURL)
 	if err != nil {
 		return Config{}, err
 	}
-	c := Config{Queue: queue, Location: loc, RefreshInterval: refresh, StaleAfter: stale}
+	codex, err := readCodexSource(raw.Codex, path)
+	if err != nil {
+		return Config{}, err
+	}
+	c := Config{Queue: queue, Codex: codex, Location: loc, RefreshInterval: refresh, StaleAfter: stale}
 
 	// Read project order from the YAML mapping after validating its fields.
 	var ordered struct{ Projects yaml.Node }
@@ -165,6 +175,34 @@ See config.example.yaml at %s or try mergetop --demo.`, path, ExampleURL)
 		c.Projects = append(c.Projects, project)
 	}
 	return c, nil
+}
+
+func readCodexSource(node yaml.Node, path string) (*CodexSource, error) {
+	if node.Kind == 0 {
+		return nil, nil
+	}
+	if node.Kind == yaml.AliasNode {
+		node = *node.Alias
+	}
+	if node.Kind != yaml.MappingNode || (len(node.Content) != 0 &&
+		(len(node.Content) != 2 || node.Content[0].Value != "sessions_dir")) {
+		return nil, errors.New("codex: expected a mapping with optional sessions_dir")
+	}
+	if len(node.Content) == 0 {
+		return &CodexSource{}, nil
+	}
+	value := node.Content[1]
+	if value.Kind == yaml.AliasNode {
+		value = value.Alias
+	}
+	if value.Kind != yaml.ScalarNode || value.ShortTag() != "!!str" || strings.TrimSpace(value.Value) == "" {
+		return nil, errors.New("codex.sessions_dir: expected a nonempty path")
+	}
+	dir := value.Value
+	if !filepath.IsAbs(dir) {
+		dir = filepath.Join(filepath.Dir(path), dir)
+	}
+	return &CodexSource{SessionsDir: dir}, nil
 }
 
 func readQueueSource(node yaml.Node, path string) (QueueSource, error) {

@@ -275,7 +275,7 @@ func (m *Model) View() string {
 		return ""
 	}
 	if m.showHelp {
-		lines := strings.Split("Dashboard keys\n"+KeyHelp, "\n")
+		lines := strings.Split("Dashboard keys\n"+KeyHelp+"\n\n"+CodexHelp, "\n")
 		lines = lines[:min(h, len(lines))]
 		for i, line := range lines {
 			lines[i] = clip(line, w)
@@ -313,10 +313,12 @@ func (m *Model) View() string {
 			lines = append(lines, bad.Render(clip(warning, w)))
 		}
 		warnings = nil
+		lines = append(lines, m.codexLines()...)
 		lines = append(lines, m.queueLines(min(5, h-len(lines)-1))...)
 	} else {
 		lines = append(lines, m.hero()...)
-		room := h - len(lines) - len(warnings) - 1
+		usage := m.codexLines()
+		room := h - len(lines) - len(usage) - len(warnings) - 1
 		chart := spark(s, m.current.Hour())
 		axis := "00                    23"
 		if w >= 80 {
@@ -330,6 +332,7 @@ func (m *Model) View() string {
 			lines = append(lines, accent.Render(clip(chart, w)), muted.Render(clip(axis, w)))
 			room -= 2
 		}
+		lines = append(lines, usage...)
 		// Leave space for the repo table and, when possible, a recent merge.
 		reserve := len(s.PerRepo) + 1
 		if len(s.RecentlyMerged) > 0 {

@@ -33,3 +33,12 @@ projects:
   # gist: "YOUR_GIST_ID"
   # Read a snapshot from an HTTPS URL. Usernames and passwords are disallowed.
   # url: https://example.org/queue.json
+
+# Optional local Codex usage. Uncomment to read ~/.codex/sessions or
+# $CODEX_HOME/sessions. Omit this setting to leave Codex usage disabled.
+# codex: {}
+
+# To override the sessions directory, use an absolute path or a path
+# relative to this config file.
+# codex:
+#   sessions_dir: codex-sessions

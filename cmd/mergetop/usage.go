@@ -45,8 +45,8 @@ Getting started:
 
 Optional queue: https://github.com/gregmushen/mergetop#optional-queue
 Queue format: https://github.com/gregmushen/mergetop/blob/main/docs/queue-format.md
-
-Dashboard keys:
 `)
+	fmt.Fprintln(out, tui.CodexHelp)
+	fmt.Fprint(out, "\nDashboard keys:\n")
 	fmt.Fprintln(out, tui.KeyHelp)
 }

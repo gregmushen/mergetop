@@ -5,12 +5,24 @@ import (
 	"math/rand"
 	"time"
 
+	"github.com/gregmushen/mergetop/internal/codex"
 	"github.com/gregmushen/mergetop/internal/config"
 	"github.com/gregmushen/mergetop/internal/github"
 	"github.com/gregmushen/mergetop/internal/metrics"
 )
 
 const failing = "demo-org/worker"
+
+func CodexUsage(now time.Time, loc *time.Location) codex.Usage {
+	day := metrics.Windows(now, loc).TodayStart
+	return codex.Usage{
+		DayStart:  day,
+		Today:     &codex.Totals{Total: 12800, Input: 11000, Cached: 8000, Output: 1800},
+		LimitAt:   now.Add(-2 * time.Minute),
+		Primary:   &codex.Limit{UsedPercent: 24, WindowMinutes: 10080, ResetsAt: day.AddDate(0, 0, 3).Add(10 * time.Hour)},
+		Secondary: &codex.Limit{UsedPercent: 12, WindowMinutes: 300, ResetsAt: now.Add(2 * time.Hour)},
+	}
+}
 
 func Data(now time.Time, loc *time.Location) ([]config.Project, map[string]github.RepoData) {
 	projects := []config.Project{

@@ -1,0 +1,6 @@
+mergetop once · 2026-12-12 12:00:00 PST · window today = 2026-12-12 00:00 PST .. 2026-12-13 00:00 PST
+[All]      opened today 0 (merged 0, open 0, closed 0) · merged today 0 · last hour 0 · yesterday 0 · open now 0
+[Example]  opened today 0 (merged 0, open 0, closed 0) · merged today 0 · last hour 0 · yesterday 0 · open now 0
+per repo (All): example-org/widgets opened 0 merged-cohort 0 merged-today 0 open-now 0
+Codex tokens today 200 (in 160, cached 45, out 40) · weekly 24% ↻ 12-15 10:00 · 5h 12.5% ↻ 13:00 · 2m ago
+errors: none

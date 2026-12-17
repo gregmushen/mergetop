@@ -3,10 +3,12 @@ package main
 import (
 	"context"
 	"errors"
+	"os"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/gregmushen/mergetop/internal/codex"
 	"github.com/gregmushen/mergetop/internal/config"
 	"github.com/gregmushen/mergetop/internal/github"
 	"github.com/gregmushen/mergetop/internal/tui"
@@ -36,7 +38,7 @@ func TestReport(t *testing.T) {
 	}
 	source := func() (tui.Fetcher, error) { return batch, nil }
 	var out strings.Builder
-	code := report(&out, cfg, source, now, true)
+	code := report(&out, cfg, source, nil, now, true)
 	const want = `mergetop once · 2026-12-12 20:01:07 PST · window today = 2026-12-12 00:00 PST .. 2026-12-13 00:00 PST
 [All]       opened today 3 (merged 1, open 1, closed 1) · merged today 2 · last hour 2 · yesterday 1 · open now 1
 [Platform]  opened today 3 (merged 1, open 1, closed 1) · merged today 2 · last hour 2 · yesterday 1 · open now 1
@@ -55,7 +57,7 @@ errors: none
 	}
 	batch["org/b"] = github.Result{Err: errors.New("offline")}
 	out.Reset()
-	if report(&out, cfg, source, now, false) != 1 || !strings.HasSuffix(out.String(), "errors: org/b: offline\n") || strings.Contains(out.String(), "#") {
+	if report(&out, cfg, source, nil, now, false) != 1 || !strings.HasSuffix(out.String(), "errors: org/b: offline\n") || strings.Contains(out.String(), "#") {
 		t.Fatal(out.String())
 	}
 }
@@ -92,16 +94,37 @@ func TestReportQueueFile(t *testing.T) {
 	}
 	source := func() (tui.Fetcher, error) { return results{"example-org/widgets": {}}, nil }
 	var out strings.Builder
-	if status := report(&out, cfg, source, now, false); status != 0 ||
+	if status := report(&out, cfg, source, nil, now, false); status != 0 ||
 		!strings.Contains(out.String(), "Queue 2 · Review PR 1 · Queued 1 · updated 0m ago") ||
 		!strings.Contains(out.String(), "Q-42") {
 		t.Fatal(status, out.String())
 	}
 	cfg.Queue.File = "missing-queue.json"
 	out.Reset()
-	if status := report(&out, cfg, source, now, false); status != 0 ||
+	if status := report(&out, cfg, source, nil, now, false); status != 0 ||
 		!strings.Contains(out.String(), "opened today 0") ||
 		!strings.Contains(out.String(), "queue unavailable: queue file does not exist") {
 		t.Fatal(status, out.String())
+	}
+}
+
+func TestReportCodexGolden(t *testing.T) {
+	loc := time.FixedZone("PST", -8*3600)
+	now := time.Date(2026, 12, 12, 20, 0, 0, 0, time.UTC)
+	cfg := config.Config{
+		Location: loc,
+		Projects: []config.Project{{Name: "Example", Repos: []string{"example-org/widgets"}}},
+	}
+	source := func() (tui.Fetcher, error) { return results{"example-org/widgets": {}}, nil }
+	usage := func(now time.Time, loc *time.Location) codex.Usage {
+		return codex.Read("../../internal/codex/testdata/sessions", now, loc)
+	}
+	want, err := os.ReadFile("testdata/once-codex.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	if status := report(&out, cfg, source, usage, now, false); status != 0 || out.String() != string(want) {
+		t.Fatalf("status %d\ngot:\n%s\nwant:\n%s", status, out.String(), want)
 	}
 }

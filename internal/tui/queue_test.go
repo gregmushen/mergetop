@@ -76,7 +76,7 @@ func TestQueueDashboard(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, f := setup()
-	m := New(cfg, func() time.Time { return f.now }, nil)
+	m := New(cfg, func() time.Time { return f.now }, nil, nil)
 	cfg.Queue.File = "../../examples/queue.example.json"
 	m.cfg = cfg
 	q, err := github.ReadQueueFile(cfg.Queue.File)

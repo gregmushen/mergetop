@@ -7,6 +7,8 @@ PR throughput · [All] Platform Apps                        Updated 18:30:00 UTC
 merged 22 · open 8 · closed 3   merge rate 67%
 merged today (any age) 29 · last hour 4 · yesterday 36 · this week 112 · 7-day avg 38.0/day
 median time to merge (7d) 2h 09m · open now 41
+Codex tokens today 12800 (in 11000, cached 8000, out 1800)
+weekly 24% ↻ 12-19 10:00 · 5h 12% ↻ 20:30 · 2m ago
 REPO    TODAY  MERGED  RATE  1H  YDAY  OPEN  MERGED-TODAY
 sync        7       5   71%   1     5     6             6
 api         6       5   83%   0     4     3             6
@@ -23,6 +25,4 @@ web #1388 Test concurrent updates (2h ago)
 api #1242 Fix timezone in weekly digest (2h ago)
 sync #1934 Simplify retry handling (3h ago)
 editor #1800 Batch notification delivery (4h ago)
-editor #1801 Simplify retry handling (4h ago)
-infra #1655 Test concurrent updates (4h ago)
 ? help · 0 All · 1–9 project · tab cycle · r refresh · ctrl+c quit                     API 4816/5000

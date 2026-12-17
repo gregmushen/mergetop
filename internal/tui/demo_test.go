@@ -23,7 +23,7 @@ func TestDemoSnapshot(t *testing.T) {
 	source := func() (Fetcher, error) {
 		return &demo.Fetcher{Now: now, Location: cfg.Location}, nil
 	}
-	m := New(cfg, now, source)
+	m := New(cfg, now, source, demo.CodexUsage)
 	m.Update(tea.WindowSizeMsg{Width: 100, Height: 28})
 	refresh(m)
 	want, err := os.ReadFile("testdata/demo.txt")

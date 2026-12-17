@@ -10,6 +10,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/gregmushen/mergetop/internal/codex"
 	"github.com/gregmushen/mergetop/internal/config"
 	"github.com/gregmushen/mergetop/internal/demo"
 	"github.com/gregmushen/mergetop/internal/ghauth"
@@ -68,6 +69,7 @@ func run(args []string, out, errOut io.Writer, credential func() (string, error)
 		return 0
 	}
 	var cfg config.Config
+	var usage codex.Source
 	source := live(credential)
 	if *synthetic && !*check && !*repos {
 		cfg.Location = time.Local
@@ -76,6 +78,7 @@ func run(args []string, out, errOut io.Writer, credential func() (string, error)
 		cfg.Projects, _ = demo.Data(time.Now(), cfg.Location)
 		f := &demo.Fetcher{Now: time.Now, Location: cfg.Location}
 		source = func() (tui.Fetcher, error) { return f, nil }
+		usage = demo.CodexUsage
 	} else {
 		var err error
 		if *path == "" {
@@ -90,6 +93,11 @@ func run(args []string, out, errOut io.Writer, credential func() (string, error)
 			fmt.Fprintln(errOut, err)
 			return 1
 		}
+		if cfg.Codex != nil {
+			usage = func(now time.Time, loc *time.Location) codex.Usage {
+				return codex.Read(cfg.Codex.SessionsDir, now, loc)
+			}
+		}
 	}
 	if *check {
 		fmt.Fprintf(out, "config ok: %d projects, %d repositories\n", len(cfg.Projects), len(cfg.AllRepos()))
@@ -102,9 +110,9 @@ func run(args []string, out, errOut io.Writer, credential func() (string, error)
 		return 0
 	}
 	if *once {
-		return report(out, cfg, source, time.Now(), *verbose)
+		return report(out, cfg, source, usage, time.Now(), *verbose)
 	}
-	_, err := tea.NewProgram(tui.New(cfg, time.Now, source), tea.WithAltScreen(), tea.WithOutput(out)).Run()
+	_, err := tea.NewProgram(tui.New(cfg, time.Now, source, usage), tea.WithAltScreen(), tea.WithOutput(out)).Run()
 	if err != nil {
 		fmt.Fprintln(errOut, err)
 		return 1

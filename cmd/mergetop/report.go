@@ -8,22 +8,21 @@ import (
 	"slices"
 	"time"
 
+	"github.com/gregmushen/mergetop/internal/codex"
 	"github.com/gregmushen/mergetop/internal/config"
 	"github.com/gregmushen/mergetop/internal/github"
 	"github.com/gregmushen/mergetop/internal/metrics"
 	"github.com/gregmushen/mergetop/internal/tui"
 )
 
-func report(out io.Writer, cfg config.Config, source tui.Source, now time.Time, verbose bool) int {
+func report(out io.Writer, cfg config.Config, source tui.Source, usage codex.Source, now time.Time, verbose bool) int {
 	loc := cfg.Location
 	w := metrics.Windows(now, loc)
 	const stamp = "2006-01-02 15:04 MST"
 	fmt.Fprintf(out, "mergetop once · %s · window today = %s .. %s\n", now.In(loc).Format("2006-01-02 15:04:05 MST"), w.TodayStart.Format(stamp), w.TomorrowStart.Format(stamp))
-	b := tui.Fetch(context.Background(), cfg, source, now, github.Queue{})
+	b := tui.Fetch(context.Background(), cfg, source, usage, now, github.Queue{})
 	if b.Err != nil {
-		if cfg.Queue.Enabled() {
-			writeQueue(out, b, now)
-		}
+		writeQueueAndCodex(out, cfg, b, now, usage != nil)
 		fmt.Fprintln(out, "errors:", b.Err)
 		return 1
 	}
@@ -53,9 +52,7 @@ func report(out io.Writer, cfg config.Config, source tui.Source, now time.Time, 
 	for _, r := range stats {
 		fmt.Fprintf(out, "per repo (All): %s opened %d merged-cohort %d merged-today %d open-now %d\n", r.Repo, r.OpenedToday, r.CohortMerged, r.MergedToday, r.Open)
 	}
-	if cfg.Queue.Enabled() {
-		writeQueue(out, b, now)
-	}
+	writeQueueAndCodex(out, cfg, b, now, usage != nil)
 	if verbose {
 		details(out, metrics.Latest(all), w, loc)
 	}
@@ -72,12 +69,17 @@ func report(out io.Writer, cfg config.Config, source tui.Source, now time.Time, 
 	return status
 }
 
-func writeQueue(out io.Writer, b tui.Batch, now time.Time) {
-	fmt.Fprintln(out, tui.QueueSummary(b.Queue, b.QueueErr, now))
-	if b.QueueErr == nil {
-		for _, line := range tui.QueueItems(b.Queue) {
-			fmt.Fprintln(out, line)
+func writeQueueAndCodex(out io.Writer, cfg config.Config, b tui.Batch, now time.Time, showCodex bool) {
+	if cfg.Queue.Enabled() {
+		fmt.Fprintln(out, tui.QueueSummary(b.Queue, b.QueueErr, now))
+		if b.QueueErr == nil {
+			for _, line := range tui.QueueItems(b.Queue) {
+				fmt.Fprintln(out, line)
+			}
 		}
+	}
+	if showCodex {
+		fmt.Fprintln(out, tui.CodexSummary(b.Codex, now, cfg.Location))
 	}
 }
 

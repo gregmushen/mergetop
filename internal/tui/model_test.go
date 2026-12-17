@@ -45,7 +45,7 @@ func setup() (*Model, *stub) {
 	cfg := config.Config{Location: loc, RefreshInterval: 5 * time.Minute, StaleAfter: 15 * time.Minute, Projects: []config.Project{
 		{Name: "one", Repos: []string{"x/a"}}, {Name: "two", Repos: []string{"x/a", "x/b"}},
 	}}
-	return New(cfg, func() time.Time { return f.now }, func() (Fetcher, error) { return f, nil }), f
+	return New(cfg, func() time.Time { return f.now }, func() (Fetcher, error) { return f, nil }, nil), f
 }
 func key(s string) tea.KeyMsg { return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)} }
 func refresh(m *Model)        { _, cmd := m.Update(key("r")); m.Update(cmd()) }
@@ -69,7 +69,7 @@ func TestHelpOverlay(t *testing.T) {
 	queue := m.View()
 
 	m.Update(key("?"))
-	contains(t, m, "Dashboard keys", KeyHelp)
+	contains(t, m, "Dashboard keys", KeyHelp, CodexHelp)
 	m.Update(key("q"))
 	_, quit := m.Update(tea.KeyMsg{Type: tea.KeyCtrlC})
 	if quit == nil || quit() != tea.Quit() {
@@ -186,7 +186,7 @@ func TestResize(t *testing.T) {
 	projects, data := demo.Data(f.now, m.cfg.Location)
 	cfg := m.cfg
 	cfg.Projects = projects
-	m = New(cfg, m.now, m.source)
+	m = New(cfg, m.now, m.source, nil)
 	b := Batch{Results: map[string]github.Result{}, Rate: f.Rate()}
 	for repo, d := range data {
 		for i := range d.RecentlyClosed {

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/gregmushen/mergetop/internal/codex"
 	"github.com/gregmushen/mergetop/internal/config"
 	"github.com/gregmushen/mergetop/internal/github"
 	"github.com/gregmushen/mergetop/internal/metrics"
@@ -20,6 +21,7 @@ type Fetcher interface {
 type Source func() (Fetcher, error)
 
 type Batch struct {
+	Codex    codex.Usage
 	Queue    github.Queue
 	QueueErr error
 	Results  map[string]github.Result
@@ -27,7 +29,7 @@ type Batch struct {
 	Err      error
 }
 
-func Fetch(ctx context.Context, cfg config.Config, source Source, now time.Time, cached github.Queue) Batch {
+func Fetch(ctx context.Context, cfg config.Config, source Source, usage codex.Source, now time.Time, cached github.Queue) Batch {
 	f, err := source()
 	b := Batch{Err: err}
 	if err == nil {
@@ -59,6 +61,9 @@ func Fetch(ctx context.Context, cfg config.Config, source Source, now time.Time,
 	if err == nil {
 		b.Rate = f.Rate()
 	}
+	if usage != nil {
+		b.Codex = usage(now, cfg.Location)
+	}
 	return b
 }
 
@@ -69,6 +74,8 @@ type repoState struct {
 }
 
 type Model struct {
+	codexSource                   codex.Source
+	codexUsage                    codex.Usage
 	queue                         github.Queue
 	queueErr                      error
 	fullQueue                     bool
@@ -87,8 +94,8 @@ type Model struct {
 	auth                          error
 }
 
-func New(cfg config.Config, now func() time.Time, source Source) *Model {
-	m := &Model{cfg: cfg, now: now, source: source, width: 100, height: 28, repos: make(map[string]repoState)}
+func New(cfg config.Config, now func() time.Time, source Source, usage codex.Source) *Model {
+	m := &Model{cfg: cfg, now: now, source: source, codexSource: usage, width: 100, height: 28, repos: make(map[string]repoState)}
 	m.views = append([]config.Project{{Name: "All", Repos: cfg.AllRepos()}}, cfg.Projects...)
 	m.current = now().In(cfg.Location)
 	return m
@@ -106,8 +113,8 @@ func (m *Model) start() tea.Cmd {
 	}
 	m.busy = true
 	m.rollover = false
-	cfg, source, now, cached := m.cfg, m.source, m.current, m.queue
-	return func() tea.Msg { return Fetch(context.Background(), cfg, source, now, cached) }
+	cfg, source, usage, now, cached := m.cfg, m.source, m.codexSource, m.current, m.queue
+	return func() tea.Msg { return Fetch(context.Background(), cfg, source, usage, now, cached) }
 }
 
 func (m *Model) finish(b Batch) {
@@ -116,6 +123,7 @@ func (m *Model) finish(b Batch) {
 	m.next = m.current.Add(m.cfg.RefreshInterval)
 	m.reset = time.Time{}
 	m.auth = b.Err
+	m.codexUsage = b.Codex
 	m.queueErr = b.QueueErr
 	if b.QueueErr == nil {
 		m.queue = b.Queue

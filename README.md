@@ -54,6 +54,7 @@ The default file is `$XDG_CONFIG_HOME/mergetop/config.yaml` when
 | `refresh_interval` | `5m` | A Go duration of at least `30s` between automatic refreshes, such as `10m`. |
 | `stale_after` | Three refresh intervals | A positive Go duration, such as `15m`. The dashboard keeps the last successful PR data through failed refreshes and flags it as stale when it passes this age. |
 | `queue` | Disabled | Optional mapping with exactly one of `file`, `gist`, or `url`. See [Optional queue](#optional-queue). |
+| `codex` | Disabled | Use `codex: {}` to enable local Codex usage or set `sessions_dir` to override the directory. See [Codex usage (optional)](#codex-usage-optional). |
 
 ## Flags
 
@@ -158,6 +159,37 @@ snapshot.
 refresh. The message gives the reason, such as a missing file, failed
 request, or invalid snapshot. PR totals continue to refresh independently.
 A valid empty snapshot displays `Queue 0`.
+
+## Codex usage (optional)
+
+Add `codex: {}` to show today's Codex token usage and the last reported
+plan limits in the dashboard and in `--once`. The token split shows input,
+cached input (included in input), and output. The plan limits show the
+percentage used, window, reset time, and age of the reading. Day boundaries
+and reset times use the configured `timezone`.
+
+mergetop reads local `rollout-*.jsonl` session logs under
+`~/.codex/sessions/YYYY/MM/DD/` or `$CODEX_HOME/sessions/YYYY/MM/DD/` if
+`CODEX_HOME` is set. To override the sessions directory, use an absolute path
+or a path relative to the config file.
+
+```yaml
+codex:
+  sessions_dir: codex-sessions
+```
+
+Today's totals use logs modified since the start of yesterday in the configured
+timezone. mergetop skips date directories more than 30 days old. For a session
+that crosses midnight, it uses the growth since the last pre-midnight total in
+its log. If no logs meet the modification cutoff, it checks the most recently
+modified log within the 30-day lookback for plan limits. It skips malformed log
+lines and lines longer than 1 MiB.
+
+Omit `codex` to skip all Codex file reads. This feature is read-only and
+local. It reads session logs only, skips credentials in `auth.json`, and
+sends no Codex data over the network. `--demo` uses synthetic usage.
+The log format belongs to Codex and is undocumented, so the line may show
+`Codex usage unavailable` after a Codex update.
 
 ## Troubleshooting
 
